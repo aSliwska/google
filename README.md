@@ -7,7 +7,7 @@ Projekt ten jest deploymentem Spring-Bootowego REST API o nazwie "Żabix" na Goo
 - dawaniem swoich kart innym użytkownikom.
 
 Samo REST API jest złożone z 3 mikroserwisów napisanych w Javie i Spring-Boot'cie, komunikujących się ze sobą przez HTTPS:
-- /frog - odpowiada za dodawanie żab (obrazek i nazwa) oraz głosowanie na nie,
+- /frog - odpowiada za dodawanie żab (obrazek i nazwa), głosowanie na nie, wyświetlanie najpopularniejszych,
 - /card - odpowiada za generowanie kart, usuwanie ich i przekazywanie swoich kart innym użytkownikom,
 - /user - odpowiada za zarządzanie kontem użytkownika.
 
