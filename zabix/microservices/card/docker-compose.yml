@@ -1,0 +1,31 @@
+name: zabix-card
+services:
+    zabix-microservice-card:
+        container_name: zabix-microservice-card
+        ports:
+            - 127.0.0.1:${ZABIX_CARD_SERVICE_PORT:-8222}:8443
+        networks:
+            - zabix-network
+        restart: always
+        user: 1005:1005
+        image: zabix-microservice-card:latest
+        build:
+          context: .
+          dockerfile: Dockerfile
+          args:
+            - ZABIX_CARD_SERVICE_PORT=${ZABIX_CARD_SERVICE_PORT:-8222}
+        secrets:
+            - zabix_postgres_password
+            - zabix_automation_password
+            - zabix_jwt_secret
+networks:
+    zabix-network:
+        external: true
+        name: zabix-network
+secrets:
+  zabix_postgres_password:
+    environment: ZABIX_CARD_POSTGRES_PASSWORD
+  zabix_automation_password:
+    environment: ZABIX_AUTOMATION_PASSWORD
+  zabix_jwt_secret:
+    environment: ZABIX_JWT_SECRET

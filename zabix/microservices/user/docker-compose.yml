@@ -1,0 +1,35 @@
+name: zabix-user
+services:
+    zabix-microservice-user:
+        container_name: zabix-microservice-user
+        ports:
+            - 127.0.0.1:${ZABIX_USER_SERVICE_PORT:-8221}:8443
+        networks:
+            - zabix-network
+        restart: always
+        user: 1005:1005
+        image: zabix-microservice-user:latest
+        build:
+          context: .
+          dockerfile: Dockerfile
+          args:
+            - ZABIX_USER_SERVICE_PORT=${ZABIX_USER_SERVICE_PORT:-8221}
+        secrets:
+            - zabix_postgres_password
+            - zabix_jwt_secret
+            - zabix_admin_password
+            - zabix_automation_password
+networks:
+    zabix-network:
+        external: true
+        name: zabix-network
+secrets:
+  zabix_postgres_password:
+    environment: ZABIX_USER_POSTGRES_PASSWORD
+  zabix_jwt_secret:
+    environment: ZABIX_JWT_SECRET
+  zabix_admin_password:
+    environment: ZABIX_ADMIN_PASSWORD
+  zabix_automation_password:
+    environment: ZABIX_AUTOMATION_PASSWORD
+  

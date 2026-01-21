@@ -1,5 +1,7 @@
 # Projekt GCP - Aleksandra Śliwska
 
+### Żabix (original microservice application) by JKawka and ASliwska - https://github.com/JaKafka/zabix
+
 Projekt ten jest deploymentem Spring-Bootowego REST API o nazwie "Żabix" na Google Cloud Platform. Żabix jest API pozwalającym zalogowanym użytkownikom na:
 - wysyłanie do serwisu obrazków żab wraz z ich nazwami,
 - codziennym głosowaniem na najlepszą żabę,

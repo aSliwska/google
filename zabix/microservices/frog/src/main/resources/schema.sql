@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS frog (
+    id SERIAL NOT NULL,
+    user_id INTEGER NOT NULL,
+    name VARCHAR(32) NOT NULL,
+    image_url VARCHAR(128) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS vote (
+    id SERIAL NOT NULL,
+    frog_id INTEGER NOT NULL,
+    appuser_id INTEGER NOT NULL,
+    time_voted TIMESTAMP NOT NULL
+);
+

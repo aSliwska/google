@@ -1,0 +1,63 @@
+name: zabix-databases
+services:
+    postgres-user:
+        container_name: zabix-database-user
+        ports:
+            - 127.0.0.1:${ZABIX_USER_DATABASE_PORT:-5551}:5432
+        networks:
+            - zabix-network
+        restart: always
+        shm_size: 128mb
+        volumes:
+            - zabix-data-user:/var/lib/zabix/postgres/data/user
+        environment:
+            - POSTGRES_DB=zabix
+            - POSTGRES_USER=zabix
+            - POSTGRES_PASSWORD=${ZABIX_USER_POSTGRES_PASSWORD}
+        image: docker.io/library/postgres:17.5
+    postgres-card:
+        container_name: zabix-database-card
+        ports:
+            - 127.0.0.1:${ZABIX_CARD_DATABASE_PORT:-5552}:5432
+        networks:
+            - zabix-network
+        restart: always
+        shm_size: 128mb
+        volumes:
+            - zabix-data-card:/var/lib/zabix/postgres/data/card
+        environment:
+            - POSTGRES_DB=zabix
+            - POSTGRES_USER=zabix
+            - POSTGRES_PASSWORD=${ZABIX_CARD_POSTGRES_PASSWORD}
+        image: docker.io/library/postgres:17.5
+    postgres-frog:
+        container_name: zabix-database-frog
+        ports:
+            - 127.0.0.1:${ZABIX_FROG_DATABASE_PORT:-5553}:5432
+        networks:
+            - zabix-network
+        restart: always
+        shm_size: 128mb
+        volumes:
+            - zabix-data-frog:/var/lib/zabix/postgres/data/frog
+        environment:
+            - POSTGRES_DB=zabix
+            - POSTGRES_USER=zabix
+            - POSTGRES_PASSWORD=${ZABIX_FROG_POSTGRES_PASSWORD}
+        image: docker.io/library/postgres:17.5
+    adminer:
+        container_name: zabix-adminer
+        ports:
+            - 127.0.0.1:${ZABIX_ADMINER_PORT:-8888}:8080
+        networks:
+            - zabix-network
+        restart: always
+        image: docker.io/library/adminer
+networks:
+    zabix-network:
+        external: true
+        name: zabix-network
+volumes:
+    zabix-data-user:
+    zabix-data-card:
+    zabix-data-frog:
