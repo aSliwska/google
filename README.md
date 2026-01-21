@@ -14,8 +14,8 @@ Samo REST API jest złożone z 3 mikroserwisów napisanych w Javie i Spring-Boot
 - /user - odpowiada za zarządzanie kontem użytkownika.
 
 Każdy z serwisów ma swoją własną bazę danych w PostreSQL, dodatkowo jeden z serwisów (/frog) zapisuje obrazki wysyłane przez użytkowników. W GCP oznacza to poniższe zasoby:
-- 3x Compute Instance - dla 3 mikroserwisów,
+- 3x ~~Compute Instance~~ Cloud Run - dla 3 mikroserwisów,
 - 3x Cloud SQL - osobny storage dla każdego mikroserwisu,
 - 1x Bucket - do trzymania obrazków.
 
-Każdy serwis generuje logi, które wykorzystywane są w Cloud Monitoring do obserwowania ruchu w API. Całość postawiona jest na GCP za pomocą Terraform.
+Każdy serwis generuje ~~logi~~ metryki dla Prometheus (sidecar), które wykorzystywane są w Cloud Monitoring do obserwowania ruchu w API. Całość postawiona jest na GCP za pomocą Terraform.
