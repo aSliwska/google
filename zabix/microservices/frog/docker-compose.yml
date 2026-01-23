@@ -1,0 +1,35 @@
+name: zabix-frog
+services:
+    zabix-microservice-user:
+        container_name: zabix-microservice-frog
+        ports:
+            - 127.0.0.1:${ZABIX_FROG_SERVICE_PORT:-8223}:8443
+        networks:
+            - zabix-network
+        restart: always
+        user: 1005:1005
+        image: zabix-microservice-frog:latest
+        build:
+          context: .
+          dockerfile: Dockerfile
+          args:
+            - ZABIX_FROG_SERVICE_PORT=${ZABIX_FROG_SERVICE_PORT:-8223}
+        secrets:
+            - zabix_postgres_password
+            - zabix_jwt_secret
+            - zabix_automation_password
+        environment:
+            - ZABIX_FROG_POSTGRES_CONNECTION_URL=${ZABIX_FROG_POSTGRES_CONNECTION_URL:-jdbc:postgresql://zabix-database-frog:5432/zabix}
+            - ZABIX_USER_SERVICE_URL=${ZABIX_USER_SERVICE_URL:-http://zabix-microservice-user:8443}
+networks:
+    zabix-network:
+        external: true
+        name: zabix-network
+secrets:
+  zabix_postgres_password:
+    environment: ZABIX_FROG_POSTGRES_PASSWORD
+  zabix_jwt_secret:
+    environment: ZABIX_JWT_SECRET
+  zabix_automation_password:
+    environment: ZABIX_AUTOMATION_PASSWORD
+  

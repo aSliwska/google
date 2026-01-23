@@ -18,6 +18,10 @@ services:
             - zabix_postgres_password
             - zabix_automation_password
             - zabix_jwt_secret
+        environment:
+            - ZABIX_CARD_POSTGRES_CONNECTION_URL=${ZABIX_CARD_POSTGRES_CONNECTION_URL:-jdbc:postgresql://zabix-database-card:5432/zabix}
+            - ZABIX_USER_SERVICE_URL=${ZABIX_USER_SERVICE_URL:-http://zabix-microservice-user:8443}
+            - ZABIX_FROG_SERVICE_URL=${ZABIX_FROG_SERVICE_URL:-http://zabix-microservice-frog:8443}
 networks:
     zabix-network:
         external: true
