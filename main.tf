@@ -290,6 +290,7 @@ resource "google_sql_user" "frog_database" {
 resource "google_storage_bucket" "frog_bucket" {
   name     = "${var.project_id}-zabix-frog-bucket-4yt3it"
   location = "US"
+  force_destroy = true
 
   website {
     main_page_suffix = "index.html"
@@ -300,6 +301,40 @@ resource "google_storage_bucket_iam_member" "frog_bucket" {
   bucket   = google_storage_bucket.frog_bucket.name
   role     = "roles/storage.objectViewer"
   member   = "allUsers"
+}
+
+#################
+
+# prometheus
+resource "google_secret_manager_secret" "prometheus_config" {
+  secret_id = "prometheus-config"
+  replication {
+    auto {}
+  }
+}
+resource "google_secret_manager_secret_version" "prometheus_config" {
+  secret  = "prometheus-config"
+  secret_data = yamlencode({
+    apiVersion = "monitoring.googleapis.com/v1beta"
+    kind = "RunMonitoring"
+    metadata = {
+      name = "zabix-sidecar"
+    }
+    spec = {
+      endpoints = [{
+        port = "8443"
+        path = "/api/actuator/prometheus"
+        interval = "10s"
+      }]
+    }
+  })
+  depends_on = [google_secret_manager_secret.prometheus_config]
+}
+resource "google_secret_manager_secret_iam_member" "prometheus_config" {
+  secret_id = google_secret_manager_secret.prometheus_config.secret_id
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${var.project_number}-compute@developer.gserviceaccount.com"
+  depends_on = [google_secret_manager_secret.prometheus_config]
 }
 
 #################
@@ -347,6 +382,25 @@ resource "google_cloud_run_v2_service" "user_service" {
       volume_mounts {
         name       = "zabix_automation_password"
         mount_path = "/run/secrets/zabix_automation_password"
+      }
+    }
+    containers {
+      name  = "prometheus"
+      image = "us-docker.pkg.dev/cloud-ops-agents-artifacts/cloud-run-gmp-sidecar/cloud-run-gmp-sidecar:latest"
+
+      volume_mounts {
+        name       = "prometheus-config"
+        mount_path = "/etc/rungmp"
+      }
+    }
+    volumes {
+      name = "prometheus-config"
+      secret {
+        secret = google_secret_manager_secret.prometheus_config.secret_id
+        items {
+          version  = "latest"
+          path = "config.yaml"
+        }
       }
     }
     volumes {
@@ -444,6 +498,25 @@ resource "google_cloud_run_v2_service" "card_service" {
         mount_path = "/run/secrets/zabix_automation_password"
       }
     }
+    containers {
+      name  = "prometheus"
+      image = "us-docker.pkg.dev/cloud-ops-agents-artifacts/cloud-run-gmp-sidecar/cloud-run-gmp-sidecar:latest"
+
+      volume_mounts {
+        name       = "prometheus-config"
+        mount_path = "/etc/rungmp"
+      }
+    }
+    volumes {
+      name = "prometheus-config"
+      secret {
+        secret = google_secret_manager_secret.prometheus_config.secret_id
+        items {
+          version  = "latest"
+          path = "config.yaml"
+        }
+      }
+    }
     volumes {
       name = "cloudsql"
       cloud_sql_instance {
@@ -535,6 +608,25 @@ resource "google_cloud_run_v2_service" "frog_service" {
         mount_path = "/run/secrets/zabix_automation_password"
       }
     }
+    containers {
+      name  = "prometheus"
+      image = "us-docker.pkg.dev/cloud-ops-agents-artifacts/cloud-run-gmp-sidecar/cloud-run-gmp-sidecar:latest"
+
+      volume_mounts {
+        name       = "prometheus-config"
+        mount_path = "/etc/rungmp"
+      }
+    }
+    volumes {
+      name = "prometheus-config"
+      secret {
+        secret = google_secret_manager_secret.prometheus_config.secret_id
+        items {
+          version  = "latest"
+          path = "config.yaml"
+        }
+      }
+    }
     volumes {
       name = "cloudsql"
       cloud_sql_instance {
@@ -581,4 +673,11 @@ resource "google_cloud_run_v2_service" "frog_service" {
   }
   client     = "terraform"
   # depends_on = [google_project_service.secretmanager_api, google_project_service.cloudrun_api, google_project_service.sqladmin_api]
+}
+
+#################
+
+# monitoring
+resource "google_monitoring_dashboard" "user_service" {
+  dashboard_json = templatefile("dashboards/metrics.json.tftpl", {})
 }

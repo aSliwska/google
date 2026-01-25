@@ -13,7 +13,7 @@ RUN addgroup --system --gid 1005 zabix \
 COPY --from=builder --chmod=500 --chown=1005:1005 target/*.jar app.jar
 
 USER 1005:1005
-ARG ZABIX_USER_SERVICE_PORT=8221
+ARG ZABIX_USER_SERVICE_PORT=8443
 ENV PORT=$ZABIX_USER_SERVICE_PORT
 
 ENTRYPOINT ["java", "-jar", "/app.jar", "--spring.profiles.active=production"]

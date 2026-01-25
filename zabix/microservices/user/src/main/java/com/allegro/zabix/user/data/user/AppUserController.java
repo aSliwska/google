@@ -30,6 +30,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.extern.slf4j.Slf4j;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+
 /**
  * Provides REST endpoints for users.
  */
@@ -41,11 +44,16 @@ public class AppUserController
 {
     private AppUserService appUserService;
     private AuthService authService;
+    private final Counter successfulLoginsCounter;
 
-    public AppUserController(AppUserService appUserService, AuthService authService)
+    public AppUserController(AppUserService appUserService, AuthService authService, MeterRegistry registry)
     {
         this.appUserService = appUserService;
         this.authService = authService;
+        this.successfulLoginsCounter = Counter.builder("successful_logins_total")
+            .description("Total number of successful logins")
+            .tag("type", "login")
+            .register(registry);
     }
 
     record ErrorResponse(String type, String title, int status, String detail, String instance)
@@ -299,6 +307,7 @@ public class AppUserController
 
         String token = authService.login(credentials.email(), credentials.password());
 
+        successfulLoginsCounter.increment();
         return new LoginResponse(token, user);
     }
 
