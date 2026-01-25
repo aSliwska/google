@@ -104,6 +104,14 @@ public class ConfigProperties
     @Value("${jwt.expire-minutes}")
     private Integer jwtExpireTimeInMinutes;
 
+    // url of the google bucket for storing frog pictures
+    @Value("${google.frog-image-bucket.url}")
+    private String googleBucketUrl;
+
+    // volume directory where frog images should be uploaded
+    @Value("${volume.frog-image-bucket.directory}")
+    private String frogImageBucketDirectory;
+
     /**
      * Returns Spring profiles the server was started with.
      */

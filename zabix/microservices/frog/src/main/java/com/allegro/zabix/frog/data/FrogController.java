@@ -65,4 +65,14 @@ public class FrogController
         return frogService.removeFrog(frogId);
     }
 
+    record GetMaxFrogIdBody(Integer maxFrogId)
+    {
+    }
+
+    @Operation(summary = "Get max id of a frog.")
+    @GetMapping("/max-id")
+    public GetMaxFrogIdBody getMaxFrogId()
+    {
+        return new GetMaxFrogIdBody(frogService.getMaxFrogId());
+    }
 }

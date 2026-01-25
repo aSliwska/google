@@ -35,8 +35,8 @@ public class FrogRemoteService
     public Integer getMaxFrogId()
     {
         try
-    {
-        return frogService.get().uri(uriBuilder -> uriBuilder.path("/api/frog/max-id").build()).retrieve().body(GetMaxFrogIdBody.class)
+        {
+            return frogService.get().uri(uriBuilder -> uriBuilder.path("/api/frog/max-id").build()).retrieve().body(GetMaxFrogIdBody.class)
             .maxFrogId();
         }
         catch (ResourceAccessException e)

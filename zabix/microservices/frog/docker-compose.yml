@@ -24,6 +24,7 @@ services:
         environment:
             - ZABIX_FROG_POSTGRES_CONNECTION_URL=${ZABIX_FROG_POSTGRES_CONNECTION_URL:-jdbc:postgresql://zabix-database-frog:5432/zabix}
             - ZABIX_USER_SERVICE_URL=${ZABIX_USER_SERVICE_URL:-http://zabix-microservice-user:8443}
+            - ZABIX_GOOGLE_FROG_IMAGE_BUCKET_URL=${ZABIX_GOOGLE_FROG_IMAGE_BUCKET_URL}
 networks:
     zabix-network:
         external: true

@@ -287,15 +287,20 @@ resource "google_sql_user" "frog_database" {
 #################
 
 # create bucket
-# resource "google_storage_bucket" "frog_bucket" {
-#   name     = "${var.project_id}-zabix-frog-bucket-4yt3it"
-#   location = "US"
+resource "google_storage_bucket" "frog_bucket" {
+  name     = "${var.project_id}-zabix-frog-bucket-4yt3it"
+  location = "US"
 
-#   website {
-#     main_page_suffix = "index.html"
-#     not_found_page   = "404.html"
-#   }
-# }
+  website {
+    main_page_suffix = "index.html"
+    not_found_page   = "404.html"
+  }
+}
+resource "google_storage_bucket_iam_member" "frog_bucket" {
+  bucket   = google_storage_bucket.frog_bucket.name
+  role     = "roles/storage.objectViewer"
+  member   = "allUsers"
+}
 
 #################
 
@@ -487,6 +492,8 @@ resource "google_cloud_run_v2_service" "frog_service" {
   invoker_iam_disabled = true
 
   template {
+    execution_environment = "EXECUTION_ENVIRONMENT_GEN2"
+
     containers {
       image = "us-central1-docker.pkg.dev/analog-ace-474010-u9/zabix/zabix-microservice-frog:latest"
       
@@ -502,10 +509,18 @@ resource "google_cloud_run_v2_service" "frog_service" {
         name  = "ZABIX_USER_SERVICE_URL"
         value = "https://user-service-${var.project_number}.us-central1.run.app/"
       }
+      env {
+        name  = "ZABIX_GOOGLE_FROG_IMAGE_BUCKET_URL"
+        value = "https://storage.googleapis.com/${google_storage_bucket.frog_bucket.name}"
+      }
 
       volume_mounts {
         name       = "cloudsql"
         mount_path = "/cloudsql"
+      }
+      volume_mounts {
+        name       = "image-bucket"
+        mount_path = "/mnt/image-bucket"
       }
       volume_mounts {
         name       = "database_password"
@@ -524,6 +539,13 @@ resource "google_cloud_run_v2_service" "frog_service" {
       name = "cloudsql"
       cloud_sql_instance {
         instances = [google_sql_database_instance.frog_database.connection_name]
+      }
+    }
+    volumes {
+      name = "image-bucket"
+      gcs {
+        bucket    = google_storage_bucket.frog_bucket.name
+        read_only = false
       }
     }
     volumes {

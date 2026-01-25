@@ -1,5 +1,8 @@
 package com.allegro.zabix.frog.data;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Service;
 import com.allegro.zabix.frog.exceptions.ForbiddenException;
 import com.allegro.zabix.frog.exceptions.ResourceNotFoundException;
 import com.allegro.zabix.frog.exceptions.ServiceUnavailableException;
+import com.allegro.zabix.frog.exceptions.BadInputException;
 import com.allegro.zabix.frog.utils.ConfigProperties;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,6 +39,8 @@ public class FrogService
     private AppUserRemoteService appUserRemoteService;
     private Random randomGenerator;
     private final int pageSize;
+    private final String bucketUrl;
+    private final String frogImageDirectory;
 
     public FrogService(
             FrogRepository frogRepository, ConfigProperties configProperties, AppUserRemoteService appUserRemoteService
@@ -43,6 +49,8 @@ public class FrogService
         this.frogRepository = frogRepository;
         this.appUserRemoteService = appUserRemoteService;
         this.pageSize = configProperties.pageSize();
+        this.bucketUrl = configProperties.googleBucketUrl();
+        this.frogImageDirectory = configProperties.frogImageBucketDirectory();
     }
 
     /**
@@ -78,6 +86,21 @@ public class FrogService
 
         Frog newFrog = new Frog(null, userId, name, "temporary");
         newFrog = frogRepository.save(newFrog);
+        String imageName = "image-frog-" + newFrog.getId() + ".jpg";
+        String imageUrl = bucketUrl + "/" + imageName;
+
+        try {
+            Path filepath = Paths.get(frogImageDirectory, imageName);
+            frog_file.transferTo(filepath);
+        }
+        catch (IOException e)
+        {
+            frogRepository.delete(newFrog);
+            throw new RuntimeException("Couldn't upload frog image");
+        }
+        
+        newFrog.setImageURL(imageUrl);
+        newFrog = frogRepository.save(newFrog);
         return newFrog;
     }
 
@@ -103,5 +126,10 @@ public class FrogService
             frogName = new String("%");
         }
         return frogRepository.findByFrogIdAndUserIdAndFrogName(frogId, userId, frogName, pageable.getPageSize(), pageable.getOffset());
+    }
+
+    public Integer getMaxFrogId()
+    {
+        return frogRepository.getMaxFrogId();
     }
 }

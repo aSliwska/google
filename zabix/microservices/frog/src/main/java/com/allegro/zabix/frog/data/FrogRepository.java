@@ -20,4 +20,7 @@ public interface FrogRepository extends CrudRepository<Frog, Integer>
 
     @Query("SELECT * FROM frog WHERE ((:frogId IS NULL) OR (id = :frogId)) AND ((:appuserId IS NULL) OR (user_id = :appuserId)) AND (CAST(:frog_name AS text) IS NULL OR name LIKE :frog_name) ORDER BY id ASC LIMIT CAST(:pageSize AS integer) OFFSET CAST(:pageOffset as integer)")
     List<Frog> findByFrogIdAndUserIdAndFrogName(Integer frogId, Integer appuserId, String frog_name, int pageSize, long pageOffset);
+
+    @Query("SELECT MAX(id) FROM frog")
+    Integer getMaxFrogId();
 }
